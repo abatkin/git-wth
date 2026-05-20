@@ -10,8 +10,13 @@ If [branch] is not specified, git-wth will use the current branch. The possible
   -s, --short         don't show commits
   -k, --key           show key
   -r, --relations     show relation to features / integration branches
+  -h, --help          show this help and exit
       --version       show version
       --dump-config   print out current configuration and exit
+
+Short flags may be combined, e.g. "-lk" is the same as "-l -k". A bare
+"--" terminates option parsing; any later arguments are treated as branch
+names even if they start with "-".
 
 git-wth uses some heuristics to determine which branches are integration
 branches, and which are feature branches. (Specifically, it assumes the

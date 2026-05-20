@@ -31,7 +31,14 @@ Options:
 - `-s`, `--short`: do not show commits
 - `-k`, `--key`: show the output key
 - `-r`, `--relations`: show relation to feature and integration branches
+- `-h`, `--help`: show usage and exit
+- `--version`: print the version and exit
 - `--dump-config`: print the current configuration and exit
+
+Short flags may be combined, so `-lk` is equivalent to `-l -k`. Flags and
+branch arguments can be interspersed in any order. A bare `--` terminates
+option parsing; anything after it is treated as a branch name even if it
+starts with `-`.
 
 ## Configuration
 
