@@ -2,7 +2,6 @@ package main
 
 import (
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -203,17 +202,21 @@ func (l *branchList) UnmarshalYAML(value *yaml.Node) error {
 	return nil
 }
 
+type configExport struct {
+	IntegrationBranches []string `yaml:"integration-branches"`
+	Ignore              []string `yaml:"ignore,omitempty"`
+	MaxCommits          int      `yaml:"max_commits"`
+}
+
 func (c Config) toYAML() string {
-	var b strings.Builder
-	b.WriteString("---\n")
-	b.WriteString("integration-branches:\n")
-	for _, branch := range c.IntegrationBranches {
-		fmt.Fprintf(&b, "- %s\n", branch)
+	export := configExport{
+		IntegrationBranches: c.IntegrationBranches,
+		Ignore:              c.Ignore,
+		MaxCommits:          c.MaxCommits,
 	}
-	b.WriteString("ignore:\n")
-	for _, branch := range c.Ignore {
-		fmt.Fprintf(&b, "- %s\n", branch)
+	data, err := yaml.Marshal(export)
+	if err != nil {
+		panic(err)
 	}
-	fmt.Fprintf(&b, "max_commits: %d\n", c.MaxCommits)
-	return b.String()
+	return string(data)
 }

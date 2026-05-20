@@ -156,6 +156,44 @@ func TestLoadConfigNormalizesLegacyVersionsBranchNames(t *testing.T) {
 	}
 }
 
+func TestConfigToYAML(t *testing.T) {
+	config := Config{
+		IntegrationBranches: []string{"heads/main", "origin/stable"},
+		Ignore:              []string{"heads/tmp", "origin/wip"},
+		MaxCommits:          12,
+	}
+
+	got := config.toYAML()
+	want := `integration-branches:
+    - heads/main
+    - origin/stable
+ignore:
+    - heads/tmp
+    - origin/wip
+max_commits: 12
+`
+	if got != want {
+		t.Fatalf("toYAML() = %q, want %q", got, want)
+	}
+}
+
+func TestConfigToYAMLOmitsEmptyIgnore(t *testing.T) {
+	config := Config{
+		IntegrationBranches: []string{"heads/main"},
+		Ignore:              []string{},
+		MaxCommits:          5,
+	}
+
+	got := config.toYAML()
+	want := `integration-branches:
+    - heads/main
+max_commits: 5
+`
+	if got != want {
+		t.Fatalf("toYAML() = %q, want %q", got, want)
+	}
+}
+
 // writeFile is a small helper that creates parent directories and writes the
 // given content to path, failing the test on any error.
 func writeFile(t *testing.T, path, content string) {
