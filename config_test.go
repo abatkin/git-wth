@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+
+	"go.yaml.in/yaml/v4"
 )
 
 func TestParseConfigYAML(t *testing.T) {
@@ -29,6 +31,52 @@ max_commits: 12
 	}
 	if parsed.MaxCommits == nil || *parsed.MaxCommits != 12 {
 		t.Fatalf("max_commits = %v; want 12", parsed.MaxCommits)
+	}
+}
+
+func TestParseConfigYAMLBranchListScalars(t *testing.T) {
+	parsed, err := parseConfigYAML([]byte(`integration-branches: main
+ignore: topic
+`))
+	if err != nil {
+		t.Fatalf("parseConfigYAML returned error: %v", err)
+	}
+
+	if got, want := []string(*parsed.IntegrationBranches), []string{"main"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("integration branches = %v, want %v", got, want)
+	}
+	if got, want := []string(*parsed.Ignore), []string{"topic"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("ignore = %v, want %v", got, want)
+	}
+}
+
+func TestParseConfigYAMLBranchListNullAndEmptyScalars(t *testing.T) {
+	parsed, err := parseConfigYAML([]byte("integration-branches:\nignore: ''\n"))
+	if err != nil {
+		t.Fatalf("parseConfigYAML returned error: %v", err)
+	}
+
+	if parsed.IntegrationBranches != nil {
+		t.Fatalf("integration branches = %v, want nil for null field", []string(*parsed.IntegrationBranches))
+	}
+	if got := []string(*parsed.Ignore); len(got) != 0 {
+		t.Fatalf("ignore = %v, want empty", got)
+	}
+}
+
+func TestBranchListUnmarshalYAMLNull(t *testing.T) {
+	var branches branchList
+	if err := yaml.Unmarshal([]byte("null\n"), &branches); err != nil {
+		t.Fatalf("yaml.Unmarshal returned error: %v", err)
+	}
+	if len(branches) != 0 {
+		t.Fatalf("branches = %v, want empty", branches)
+	}
+}
+
+func TestParseConfigYAMLInvalidBranchList(t *testing.T) {
+	if _, err := parseConfigYAML([]byte("integration-branches: {main: true}\n")); err == nil {
+		t.Fatal("parseConfigYAML returned nil error, want invalid branch-list error")
 	}
 }
 
