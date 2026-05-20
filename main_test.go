@@ -1,11 +1,12 @@
 package main
 
 import (
-	"github.com/abatkin/git-wth/git"
 	"io"
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/abatkin/git-wth/git"
 )
 
 func TestAheadBehindString(t *testing.T) {
@@ -151,6 +152,8 @@ func TestShowRelationsIntegrationFeatureBranchesAreSortedByName(t *testing.T) {
 }
 
 func TestWantColorPrefersWthConfig(t *testing.T) {
+	t.Setenv("NO_COLOR", "")
+
 	app := &App{git: fakeGit{config: map[string]string{
 		colorConfigKey:       "false",
 		legacyColorConfigKey: "true",
@@ -161,6 +164,8 @@ func TestWantColorPrefersWthConfig(t *testing.T) {
 }
 
 func TestWantColorFallsBackToLegacyWtfConfig(t *testing.T) {
+	t.Setenv("NO_COLOR", "")
+
 	app := &App{git: fakeGit{config: map[string]string{
 		legacyColorConfigKey: "true",
 	}}}
