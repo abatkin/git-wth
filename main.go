@@ -538,6 +538,9 @@ func (a *App) widget(mergedIn bool, remoteOnly bool, localOnly bool, localOnlyMe
 }
 
 func (a *App) wantColor() bool {
+	if os.Getenv("NO_COLOR") != "" {
+		return false
+	}
 	want, _ := a.git.Config(colorConfigKey)
 	if want == "" {
 		want, _ = a.git.Config(legacyColorConfigKey)

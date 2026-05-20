@@ -2,6 +2,8 @@ package ui
 
 import (
 	"os"
+
+	"golang.org/x/term"
 )
 
 type ColorManager struct {
@@ -23,6 +25,5 @@ func (c ColorManager) Colorize(code, s string) string {
 }
 
 func StdoutIsTerminal() bool {
-	info, err := os.Stdout.Stat()
-	return err == nil && (info.Mode()&os.ModeCharDevice) != 0
+	return term.IsTerminal(int(os.Stdout.Fd()))
 }
