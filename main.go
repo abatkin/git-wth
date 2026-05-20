@@ -106,6 +106,11 @@ func run(args []string, g git.Git) error {
 		return err
 	}
 
+	if len(branches) == 0 {
+		fmt.Println("Repository has no commits yet. No branches to display.")
+		return nil
+	}
+
 	showDirty := len(opts.Branches) == 0
 	targetNames := opts.Branches
 	if len(targetNames) == 0 {

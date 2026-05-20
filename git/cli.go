@@ -1,6 +1,7 @@
 package git
 
 import (
+	"errors"
 	"os/exec"
 	"strings"
 )
@@ -34,6 +35,10 @@ func (Cli) Log(format string, revisionRange string) ([]string, error) {
 func (Cli) ShowRef() ([]Ref, error) {
 	out, err := gitOutput("show-ref")
 	if err != nil {
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) && exitErr.ExitCode() == 1 {
+			return nil, nil
+		}
 		return nil, err
 	}
 	var refs []Ref
