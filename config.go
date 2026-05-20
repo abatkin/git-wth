@@ -82,25 +82,84 @@ func normalizeConfigBranchName(branch string) string {
 	return strings.TrimPrefix(branch, "remotes/")
 }
 
-func findConfigFile() (string, error) {
-	path, err := findFile(configFileName)
-	if err != nil || path != "" {
-		return path, err
-	}
-	return findFile(legacyConfigFileName)
+// configLookup captures the inputs needed to discover a config file.
+// Keeping these as fields (instead of reading os.Getwd / os.UserHomeDir /
+// $XDG_CONFIG_HOME inside findConfigFile) lets tests drive discovery by
+// pointing at temp directories.
+type configLookup struct {
+	cwd           string
+	home          string
+	xdgConfigHome string
 }
 
-func findFile(name string) (string, error) {
-	dir, err := os.Getwd()
+func findConfigFile() (string, error) {
+	cwd, err := os.Getwd()
 	if err != nil {
 		return "", err
 	}
+	home, _ := os.UserHomeDir()
+	return findConfigFileIn(configLookup{
+		cwd:           cwd,
+		home:          home,
+		xdgConfigHome: os.Getenv("XDG_CONFIG_HOME"),
+	})
+}
+
+// findConfigFileIn resolves the first existing config file using this order:
+//  1. Walk up from cwd to /, checking configFileName then legacyConfigFileName.
+//  2. XDG config dir: $XDG_CONFIG_HOME/git-wth/config (or ~/.config/git-wth/config),
+//     then the legacy git-wtf/config in the same directory.
+//  3. Home dotfiles: ~/.git-wthrc, then ~/.git-wtfrc.
+//
+// If home is empty, steps 2 and 3 are silently skipped.
+func findConfigFileIn(lookup configLookup) (string, error) {
+	path, err := findFileInWalk(lookup.cwd, configFileName)
+	if err != nil || path != "" {
+		return path, err
+	}
+	path, err = findFileInWalk(lookup.cwd, legacyConfigFileName)
+	if err != nil || path != "" {
+		return path, err
+	}
+
+	if lookup.home == "" {
+		return "", nil
+	}
+
+	xdgDir := lookup.xdgConfigHome
+	if xdgDir == "" {
+		xdgDir = filepath.Join(lookup.home, ".config")
+	}
+	for _, candidate := range []string{
+		filepath.Join(xdgDir, "git-wth", "config"),
+		filepath.Join(xdgDir, "git-wtf", "config"),
+		filepath.Join(lookup.home, configFileName),
+		filepath.Join(lookup.home, legacyConfigFileName),
+	} {
+		found, err := statExisting(candidate)
+		if err != nil {
+			return "", err
+		}
+		if found {
+			return candidate, nil
+		}
+	}
+	return "", nil
+}
+
+func findFileInWalk(startDir, name string) (string, error) {
+	if startDir == "" {
+		return "", nil
+	}
+	dir := startDir
 	for {
 		candidate := filepath.Join(dir, name)
-		if _, err := os.Stat(candidate); err == nil {
-			return candidate, nil
-		} else if !errors.Is(err, os.ErrNotExist) {
+		found, err := statExisting(candidate)
+		if err != nil {
 			return "", err
+		}
+		if found {
+			return candidate, nil
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
@@ -108,6 +167,15 @@ func findFile(name string) (string, error) {
 		}
 		dir = parent
 	}
+}
+
+func statExisting(path string) (bool, error) {
+	if _, err := os.Stat(path); err == nil {
+		return true, nil
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return false, err
+	}
+	return false, nil
 }
 
 func parseConfigYAML(data []byte) (configYAML, error) {

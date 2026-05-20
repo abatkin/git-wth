@@ -42,10 +42,18 @@ starts with `-`.
 
 ## Configuration
 
-`git-wth` looks for `.git-wthrc` starting in the current directory and then
-recursively up to the filesystem root. If `.git-wthrc` is not found, it falls
-back to the legacy `.git-wtfrc` filename so it can be used as a drop-in
-replacement for `git-wtf`.
+`git-wth` looks for a config file in the following order, and uses the first
+one that exists:
+
+1. Walking up from the current directory to the filesystem root, checking
+   `.git-wthrc` and then the legacy `.git-wtfrc` at each level.
+2. The XDG config directory:
+   - `$XDG_CONFIG_HOME/git-wth/config` when `$XDG_CONFIG_HOME` is set,
+     otherwise `~/.config/git-wth/config`.
+   - The legacy `git-wtf/config` in the same directory.
+3. Home directory dotfiles: `~/.git-wthrc`, then `~/.git-wtfrc`.
+
+This differs from `git-wtf`, which only walks up from the current directory.
 
 To start a configuration file:
 
@@ -83,6 +91,12 @@ practical. Compatibility support currently includes:
 - fallback loading of `.git-wtfrc` when `.git-wthrc` is not present
 - fallback reading of `color.wtf` when `color.wth` is not set
 - support for the legacy `versions` config key
+- discovery of legacy `git-wtf/config` and `~/.git-wtfrc` global config files
+
+Unlike `git-wtf`, `git-wth` also looks in `$XDG_CONFIG_HOME` (or
+`~/.config`) and in the user's home directory for a global config file when
+nothing is found via the directory walk. See [Configuration](#configuration)
+for the full lookup order.
 
 Backwards-incompatible behavior changes, command-line differences, config key
 changes, and other functionality differences from `git-wtf` should be
