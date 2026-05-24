@@ -68,6 +68,11 @@ tasks:
     cmds:
       - ./{{.BINARY}} --help
 
+  site:
+    desc: Serve the docs site locally with Jekyll via Docker (http://localhost:4000)
+    cmds:
+      - docker run --rm --volume "{{.ROOT_DIR}}/docs:/srv/jekyll:z" --publish 4000:4000 jekyll/jekyll jekyll serve --host 0.0.0.0
+
   clean:
     desc: Remove built artifacts
     cmds:

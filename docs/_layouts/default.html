@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page.title | default: site.title }}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    :root {
+      --pico-font-size: 16px;
+      --accent: #4ade80;
+      --accent-dim: #166534;
+      --term-bg: #0d1117;
+      --term-text: #e6edf3;
+      --term-green: #3fb950;
+      --term-cyan: #79c0ff;
+      --term-red: #ff7b72;
+      --term-grey: #8b949e;
+      --term-yellow: #d29922;
+    }
+
+    body {
+      background: #0a0c10;
+      color: #e6edf3;
+    }
+
+    /* Nav */
+    nav.top-nav {
+      border-bottom: 1px solid #21262d;
+      padding: 0.75rem 0;
+      margin-bottom: 0;
+    }
+    nav.top-nav .nav-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    nav.top-nav .brand {
+      font-family: monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 0rem 1.5rem;
+    }
+    nav.top-nav a {
+      color: #8b949e;
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 0;
+    }
+    nav.top-nav a:hover { color: #e6edf3; }
+    nav.top-nav .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+
+    /* Layout */
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 5rem 0 3.5rem;
+      text-align: center;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 2rem;
+      padding: 0.25rem 0.9rem;
+      font-size: 0.8rem;
+      color: #8b949e;
+      margin-bottom: 1.5rem;
+      font-family: monospace;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      margin: 0 0 0.5rem;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero .subtitle {
+      font-size: 1.2rem;
+      color: #8b949e;
+      margin: 0 0 2.5rem;
+      max-width: 540px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.5;
+    }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.4rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: var(--accent); color: #0a0c10; }
+    .btn-secondary { background: #21262d; color: #e6edf3; border: 1px solid #30363d; }
+
+    /* Terminal */
+    .terminal-wrap {
+      margin: 3.5rem 0;
+    }
+    .terminal {
+      background: var(--term-bg);
+      border: 1px solid #21262d;
+      border-radius: 10px;
+      overflow: hidden;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Menlo, monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+    }
+    .terminal-titlebar {
+      background: #161b22;
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid #21262d;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; }
+    .dot-yellow { background: #ffbd2e; }
+    .dot-green { background: #28ca41; }
+    .terminal-filename {
+      margin-left: 0.5rem;
+      color: #8b949e;
+      font-size: 0.78rem;
+    }
+    .terminal-body { padding: 1.2rem 1.4rem; }
+    .term-prompt { color: var(--term-green); }
+    .term-cmd { color: var(--term-text); }
+    .term-green { color: var(--term-green); }
+    .term-cyan { color: var(--term-cyan); }
+    .term-red { color: var(--term-red); }
+    .term-grey { color: var(--term-grey); }
+    .term-yellow { color: var(--term-yellow); }
+    .term-line { display: block; }
+    .term-blank { display: block; height: 0.8rem; }
+
+    /* Sections */
+    section { margin: 4rem 0; }
+    section h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      color: #ffffff;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #21262d;
+    }
+
+    /* Install */
+    .install-block {
+      background: var(--term-bg);
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 1rem 1.3rem;
+      font-family: monospace;
+      font-size: 0.9rem;
+      position: relative;
+      margin: 0.75rem 0;
+    }
+    .install-block .label {
+      font-size: 0.72rem;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+      font-family: sans-serif;
+    }
+    .install-block code {
+      color: var(--term-green);
+      background: none;
+      padding: 0;
+    }
+
+    /* Features grid */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .feature-card {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+    }
+    .feature-card .icon {
+      font-size: 1.4rem;
+      margin-bottom: 0.6rem;
+    }
+    .feature-card h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 0 0 0.4rem;
+      color: #e6edf3;
+    }
+    .feature-card p {
+      font-size: 0.85rem;
+      color: #8b949e;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Tables (options, output key) */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    table th {
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      color: #8b949e;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #21262d;
+    }
+    table td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid #161b22;
+      vertical-align: top;
+    }
+    table tr:last-child td { border-bottom: none; }
+    table td:last-child { color: #8b949e; }
+    table td:first-child { color: #e6edf3; }
+    table code {
+      white-space: nowrap;
+    }
+
+    /* Config */
+    .config-yaml {
+      background: var(--term-bg);
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid #21262d;
+      padding: 2rem 0;
+      margin-top: 5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #8b949e;
+    }
+    footer a { color: #8b949e; }
+    footer a:hover { color: #e6edf3; }
+
+    /* Override Pico CSS defaults for dark theme */
+    code, kbd {
+      background: #161b22;
+      color: var(--term-cyan);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.85em;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Menlo, monospace;
+    }
+    pre {
+      background: var(--term-bg);
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+      color: var(--term-green);
+    }
+    table, tr, td, th {
+      background: transparent;
+      color: #e6edf3;
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 3rem 0 2rem; }
+      .hero h1 { font-size: 2rem; }
+      .terminal-body { padding: 0.9rem 1rem; font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="nav-inner">
+    <a href="#" class="brand">git-wth</a>
+    <div class="nav-links">
+      <a href="#install">Install</a>
+      <a href="#options">Options</a>
+      <a href="#config">Config</a>
+      <a href="https://github.com/abatkin/git-wth" target="_blank" rel="noopener">GitHub &nearr;</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page">
+  {{ content }}
+</main>
+
+<footer>
+  <div class="page">
+    <p>
+      <strong>git-wth</strong> &mdash; GPL-3.0-or-later &mdash;
+      a Go port of <a href="https://github.com/william-tanner/git-wtf" target="_blank" rel="noopener">git-wtf</a>
+      by William Morgan &mdash;
+      <a href="https://github.com/abatkin/git-wth" target="_blank" rel="noopener">source on GitHub</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

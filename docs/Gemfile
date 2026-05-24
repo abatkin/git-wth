@@ -1,0 +1,4 @@
+source "https://rubygems.org"
+
+gem "jekyll", "~> 4.3"
+gem "webrick"  # removed from Ruby stdlib in 3.0, still needed by Jekyll
