@@ -49,6 +49,7 @@
       color: #8b949e;
       text-decoration: none;
       font-size: 0.9rem;
+      padding: 0;
     }
     nav.top-nav a:hover { color: #e6edf3; }
     nav.top-nav .nav-links { display: flex; gap: 1.5rem; align-items: center; }
@@ -275,6 +276,20 @@
     }
     footer a { color: #8b949e; }
     footer a:hover { color: #e6edf3; }
+
+    /* Override Pico CSS defaults for dark theme */
+    code, kbd {
+      background: #161b22;
+      color: var(--term-cyan);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.85em;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Menlo, monospace;
+    }
+    table, tr, td, th {
+      background: transparent;
+      color: #e6edf3;
+    }
 
     @media (max-width: 600px) {
       .hero { padding: 3rem 0 2rem; }
