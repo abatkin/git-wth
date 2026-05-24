@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>git-wth — Git What The Heck</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <style>
+    :root {
+      --pico-font-size: 16px;
+      --accent: #4ade80;
+      --accent-dim: #166534;
+      --term-bg: #0d1117;
+      --term-text: #e6edf3;
+      --term-green: #3fb950;
+      --term-cyan: #79c0ff;
+      --term-red: #ff7b72;
+      --term-grey: #8b949e;
+      --term-yellow: #d29922;
+    }
+
+    body {
+      background: #0a0c10;
+      color: #e6edf3;
+    }
+
+    /* Nav */
+    nav.top-nav {
+      border-bottom: 1px solid #21262d;
+      padding: 0.75rem 0;
+      margin-bottom: 0;
+    }
+    nav.top-nav .nav-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    nav.top-nav .brand {
+      font-family: monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    nav.top-nav a {
+      color: #8b949e;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    nav.top-nav a:hover { color: #e6edf3; }
+    nav.top-nav .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+
+    /* Layout */
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 5rem 0 3.5rem;
+      text-align: center;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 2rem;
+      padding: 0.25rem 0.9rem;
+      font-size: 0.8rem;
+      color: #8b949e;
+      margin-bottom: 1.5rem;
+      font-family: monospace;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      margin: 0 0 0.5rem;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero .subtitle {
+      font-size: 1.2rem;
+      color: #8b949e;
+      margin: 0 0 2.5rem;
+      max-width: 540px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.5;
+    }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.4rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: var(--accent); color: #0a0c10; }
+    .btn-secondary { background: #21262d; color: #e6edf3; border: 1px solid #30363d; }
+
+    /* Terminal */
+    .terminal-wrap {
+      margin: 3.5rem 0;
+    }
+    .terminal {
+      background: var(--term-bg);
+      border: 1px solid #21262d;
+      border-radius: 10px;
+      overflow: hidden;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Menlo, monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+    }
+    .terminal-titlebar {
+      background: #161b22;
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid #21262d;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; }
+    .dot-yellow { background: #ffbd2e; }
+    .dot-green { background: #28ca41; }
+    .terminal-filename {
+      margin-left: 0.5rem;
+      color: #8b949e;
+      font-size: 0.78rem;
+    }
+    .terminal-body { padding: 1.2rem 1.4rem; }
+    .term-prompt { color: var(--term-green); }
+    .term-cmd { color: var(--term-text); }
+    .term-green { color: var(--term-green); }
+    .term-cyan { color: var(--term-cyan); }
+    .term-red { color: var(--term-red); }
+    .term-grey { color: var(--term-grey); }
+    .term-yellow { color: var(--term-yellow); }
+    .term-line { display: block; }
+    .term-blank { display: block; height: 0.8rem; }
+
+    /* Sections */
+    section { margin: 4rem 0; }
+    section h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      color: #ffffff;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #21262d;
+    }
+
+    /* Install */
+    .install-block {
+      background: var(--term-bg);
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 1rem 1.3rem;
+      font-family: monospace;
+      font-size: 0.9rem;
+      position: relative;
+      margin: 0.75rem 0;
+    }
+    .install-block .label {
+      font-size: 0.72rem;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+      font-family: sans-serif;
+    }
+    .install-block code {
+      color: var(--term-green);
+      background: none;
+      padding: 0;
+    }
+
+    /* Features grid */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .feature-card {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+    }
+    .feature-card .icon {
+      font-size: 1.4rem;
+      margin-bottom: 0.6rem;
+    }
+    .feature-card h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 0 0 0.4rem;
+      color: #e6edf3;
+    }
+    .feature-card p {
+      font-size: 0.85rem;
+      color: #8b949e;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Options table */
+    .options-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .options-table th {
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      color: #8b949e;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #21262d;
+    }
+    .options-table td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid #161b22;
+      vertical-align: top;
+    }
+    .options-table tr:last-child td { border-bottom: none; }
+    .options-table code {
+      font-family: monospace;
+      color: var(--term-cyan);
+      background: #161b22;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .options-table .desc { color: #8b949e; }
+
+    /* Config */
+    .config-yaml {
+      background: var(--term-bg);
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 1.2rem 1.4rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+    .yaml-key { color: var(--term-cyan); }
+    .yaml-val { color: var(--term-green); }
+    .yaml-comment { color: var(--term-grey); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid #21262d;
+      padding: 2rem 0;
+      margin-top: 5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #8b949e;
+    }
+    footer a { color: #8b949e; }
+    footer a:hover { color: #e6edf3; }
+
+    @media (max-width: 600px) {
+      .hero { padding: 3rem 0 2rem; }
+      .hero h1 { font-size: 2rem; }
+      .terminal-body { padding: 0.9rem 1rem; font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="nav-inner">
+    <a href="#" class="brand">git-wth</a>
+    <div class="nav-links">
+      <a href="#install">Install</a>
+      <a href="#options">Options</a>
+      <a href="#config">Config</a>
+      <a href="https://github.com/abatkin/git-wth" target="_blank" rel="noopener">GitHub &nearr;</a>
+    </div>
+  </div>
+</nav>
+
+<main class="page">
+
+  <div class="hero">
+    <div class="badge">git-wth &mdash; Git What The Heck</div>
+    <h1>See your repo's<br><span>branch state at a glance</span></h1>
+    <p class="subtitle">
+      A fast Go rewrite of <code>git-wtf</code>. Shows how branches relate to remotes and integration branches in a readable, color-coded summary.
+    </p>
+    <div class="hero-actions">
+      <a href="#install" class="btn btn-primary">Get started</a>
+      <a href="https://github.com/abatkin/git-wth" class="btn btn-secondary" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+  </div>
+
+  <!-- Terminal demo -->
+  <div class="terminal-wrap">
+    <div class="terminal">
+      <div class="terminal-titlebar">
+        <div class="dot dot-red"></div>
+        <div class="dot dot-yellow"></div>
+        <div class="dot dot-green"></div>
+        <span class="terminal-filename">~/projects/myapp</span>
+      </div>
+      <div class="terminal-body">
+        <span class="term-line"><span class="term-prompt">$</span> <span class="term-cmd">git wth</span></span>
+        <span class="term-blank"></span>
+        <span class="term-line">Local branch: <span class="term-green">main</span></span>
+        <span class="term-line"><span class="term-green">[x]</span> in sync with remote</span>
+        <span class="term-blank"></span>
+        <span class="term-line">Feature branches:</span>
+        <span class="term-line"><span class="term-green">[x]</span> feature/auth <span class="term-grey">is merged in</span></span>
+        <span class="term-line"><span class="term-green">[x]</span> feature/dark-mode <span class="term-grey">is merged in</span></span>
+        <span class="term-line">[ ] feature/dashboard <span class="term-grey">is NOT merged in</span> <span class="term-yellow">(3 commits ahead)</span></span>
+        <span class="term-line"><span class="term-grey">    a4f9c12 Add dashboard layout</span></span>
+        <span class="term-line"><span class="term-grey">    b8e3d77 Add chart components</span></span>
+        <span class="term-line"><span class="term-grey">    c1209ab Wire up data fetching</span></span>
+        <span class="term-line"><span class="term-cyan">{ }</span> feature/experimental <span class="term-grey">is NOT merged in</span> <span class="term-yellow">(1 commit ahead)</span></span>
+        <span class="term-line"><span class="term-grey">    f3301e5 Prototype new recommendation engine</span></span>
+        <span class="term-blank"></span>
+        <span class="term-line">Integration branches:</span>
+        <span class="term-line"><span class="term-green">[x]</span> merged into main</span>
+        <span class="term-line">[ ] NOT merged into develop <span class="term-yellow">(2 commits ahead)</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section id="features">
+    <h2>What it shows you</h2>
+    <div class="features">
+      <div class="feature-card">
+        <div class="icon">&#x1F4E1;</div>
+        <h3>Remote sync status</h3>
+        <p>See at a glance whether your branch is ahead, behind, or in sync with its remote tracking branch.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">&#x1F333;</div>
+        <h3>Feature branches</h3>
+        <p>Shows which feature branches are merged into the current branch and which still have outstanding commits.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">&#x1F500;</div>
+        <h3>Integration branches</h3>
+        <p>Reports whether the current branch has been merged into integration branches like <code>main</code> or <code>develop</code>.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon">&#x1F3A8;</div>
+        <h3>Color-coded output</h3>
+        <p>Green for good, uncolored for action needed. Respects <code>NO_COLOR</code> and terminal detection.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Install -->
+  <section id="install">
+    <h2>Installation</h2>
+    <div class="install-block">
+      <div class="label">Go install</div>
+      <code>go install github.com/abatkin/git-wth@latest</code>
+    </div>
+    <div class="install-block">
+      <div class="label">Build from source</div>
+      <code>git clone https://github.com/abatkin/git-wth.git<br>
+cd git-wth<br>
+go build -o git-wth .<br>
+mv git-wth /usr/local/bin/git-wth</code>
+    </div>
+    <p style="color:#8b949e; font-size:0.88rem; margin-top:1rem;">
+      Once the binary is on your <code>$PATH</code> as <code>git-wth</code>, Git picks it up automatically as <code>git wth</code>.
+    </p>
+    <p style="color:#8b949e; font-size:0.88rem;">
+      Requires <strong style="color:#e6edf3">Go 1.21+</strong> to build from source. No runtime dependencies.
+    </p>
+  </section>
+
+  <!-- Usage -->
+  <section id="options">
+    <h2>Options</h2>
+    <p style="color:#8b949e; margin-bottom:1.2rem;">
+      Run <code>git wth [branch...]</code> to inspect one or more branches. Defaults to the current branch.
+    </p>
+    <table class="options-table">
+      <thead>
+        <tr>
+          <th>Flag</th>
+          <th>Long form</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>-l</code></td>
+          <td><code>--long</code></td>
+          <td class="desc">Include author info and date for each commit</td>
+        </tr>
+        <tr>
+          <td><code>-a</code></td>
+          <td><code>--all</code></td>
+          <td class="desc">Show branches across all remotes, not just <code>origin</code></td>
+        </tr>
+        <tr>
+          <td><code>-A</code></td>
+          <td><code>--all-commits</code></td>
+          <td class="desc">Show all commits, not just the configured maximum</td>
+        </tr>
+        <tr>
+          <td><code>-s</code></td>
+          <td><code>--short</code></td>
+          <td class="desc">Do not show individual commits</td>
+        </tr>
+        <tr>
+          <td><code>-k</code></td>
+          <td><code>--key</code></td>
+          <td class="desc">Show the output key explaining bracket notation</td>
+        </tr>
+        <tr>
+          <td><code>-r</code></td>
+          <td><code>--relations</code></td>
+          <td class="desc">Show relation to feature and integration branches</td>
+        </tr>
+        <tr>
+          <td><code>-h</code></td>
+          <td><code>--help</code></td>
+          <td class="desc">Show usage and exit</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td><code>--version</code></td>
+          <td class="desc">Print the version and exit</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td><code>--dump-config</code></td>
+          <td class="desc">Print the current configuration as YAML</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="color:#8b949e; font-size:0.85rem; margin-top:0.9rem;">
+      Short flags can be combined: <code>-lk</code> is equivalent to <code>-l -k</code>.
+      A bare <code>--</code> ends option parsing; anything after is treated as a branch name.
+    </p>
+  </section>
+
+  <!-- Config -->
+  <section id="config">
+    <h2>Configuration</h2>
+    <p style="color:#8b949e; margin-bottom:1rem;">
+      Bootstrap a config file with:
+    </p>
+    <div class="install-block" style="margin-bottom:1.5rem;">
+      <code>git wth --dump-config &gt; .git-wthrc</code>
+    </div>
+    <p style="color:#8b949e; margin-bottom:1rem;">
+      The config file is YAML. <code>git-wth</code> searches for it walking up from the current directory, then in <code>$XDG_CONFIG_HOME/git-wth/config</code>, then <code>~/.git-wthrc</code>.
+    </p>
+    <div class="config-yaml">
+      <span class="yaml-comment"># .git-wthrc</span><br>
+      <span class="yaml-key">integration-branches</span>:<br>
+      &nbsp;&nbsp;- <span class="yaml-val">heads/main</span><br>
+      &nbsp;&nbsp;- <span class="yaml-val">heads/develop</span><br>
+      <span class="yaml-key">ignore</span>:<br>
+      &nbsp;&nbsp;- <span class="yaml-val">heads/scratch</span><br>
+      <span class="yaml-key">max_commits</span>: <span class="yaml-val">5</span>
+    </div>
+    <p style="color:#8b949e; font-size:0.85rem; margin-top:1rem;">
+      Local branches must be prefixed with <code>heads/</code>. Remote branches use <code>remotes/&lt;remote&gt;/&lt;branch&gt;</code>.
+      The tool also reads legacy <code>.git-wtfrc</code> files for drop-in compatibility with <code>git-wtf</code>.
+    </p>
+  </section>
+
+  <!-- Output key -->
+  <section id="key">
+    <h2>Output key</h2>
+    <table class="options-table">
+      <thead>
+        <tr><th>Symbol</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>[ ]</code></td><td class="desc">Branch exists locally and remotely</td></tr>
+        <tr><td><code>( )</code></td><td class="desc">Branch exists only locally</td></tr>
+        <tr><td><code>{ }</code></td><td class="desc">Branch exists only on a remote</td></tr>
+        <tr><td><code>[x]</code></td><td class="desc">Merged (locally and remotely)</td></tr>
+        <tr><td><code>[~]</code></td><td class="desc">Merged locally only</td></tr>
+        <tr><td><code>&nbsp;&nbsp;&nbsp;</code> (space)</td><td class="desc">Not merged</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  <div class="page">
+    <p>
+      <strong>git-wth</strong> &mdash; GPL-3.0-or-later &mdash;
+      a Go port of <a href="https://github.com/william-tanner/git-wtf" target="_blank" rel="noopener">git-wtf</a>
+      by William Morgan &mdash;
+      <a href="https://github.com/abatkin/git-wth" target="_blank" rel="noopener">source on GitHub</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
